@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChainWhisper AI | 用自然语言对话以太坊</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --bg-primary: #0c0f1a;
+            --bg-secondary: #131829;
+            --bg-card: #192036;
+            --bg-card-hover: #1e2744;
+            --bg-input: #151b30;
+            --border: #262f4a;
+            --border-focus: #7c5cfc;
+            --text-primary: #eef0f6;
+            --text-secondary: #8b92a8;
+            --text-muted: #5a6180;
+            --accent: #7c5cfc;
+            --accent-light: #a78bfa;
+            --accent2: #00d4aa;
+            --accent3: #3b82f6;
+            --accent4: #f59e0b;
+            --accent5: #ef4444;
+            --gradient-main: linear-gradient(135deg, #7c5cfc, #00d4aa);
+            --gradient-accent: linear-gradient(135deg, #7c5cfc, #3b82f6);
+            --gradient-glow: 0 0 60px rgba(124, 92, 252, 0.12);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* BG Effects */
+        .bg-mesh {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            z-index: 0;
+            background:
+                radial-gradient(ellipse 600px 400px at 20% 20%, rgba(124, 92, 252, 0.07), transparent),
+                radial-gradient(ellipse 500px 500px at 80% 80%, rgba(0, 212, 170, 0.05), transparent),
+                radial-gradient(ellipse 400px 300px at 60% 40%, rgba(59, 130, 246, 0.04), transparent);
+        }
+
+        .bg-dots {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            z-index: 0;
+            background-image: radial-gradient(rgba(124, 92, 252, 0.08) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+        .container {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        header {
+            padding: 24px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .header-logo {
+            width: 42px; height: 42px;
+            background: var(--gradient-main);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: white;
+            box-shadow: 0 4px 20px rgba(124, 92, 252, 0.3);
+        }
+
+        .header-title {
+            font-size: 20px;
+            font-weight: 800;
+            background: var(--gradient-main);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .status-dot {
+            width: 8px; height: 8px;
+            background: var(--accent2);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        .status-text {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* Chat Container */
+        .chat-container {
+            margin-top: 20px;
+            padding-bottom: 180px;
+        }
+
+        /* Welcome */
+        .welcome {
+            text-align: center;
+            padding: 60px 0 40px;
+        }
+
+        .welcome-icon {
+            width: 80px; height: 80px;
+            margin: 0 auto 24px;
+            background: var(--gradient-main);
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            box-shadow: 0 8px 40px rgba(124, 92, 252, 0.2);
+            animation: float 4s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .welcome h1 {
+            font-size: 36px;
+            font-weight: 900;
+            margin-bottom: 12px;
+        }
+
+        .welcome h1 span {
+            background: var(--gradient-main);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .welcome p {
+            color: var(--text-secondary);
+            font-size: 16px;
+            max-width: 500px;
+            margin: 0 auto;
+            line-height: 1.7;
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 32px;
+        }
+
+        .quick-action {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.25s;
+            text-align: left;
+        }
+
+        .quick-action:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: var(--gradient-glow);
+        }
+
+        .quick-action .qa-icon {
+            width: 36px; height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            margin-bottom: 12px;
+        }
+
+        .quick-action:nth-child(1) .qa-icon { background: rgba(124, 92, 252, 0.12); color: var(--accent); }
+        .quick-action:nth-child(2) .qa-icon { background: rgba(0, 212, 170, 0.12); color: var(--accent2); }
+        .quick-action:nth-child(3) .qa-icon { background: rgba(59, 130, 246, 0.12); color: var(--accent3); }
+        .quick-action:nth-child(4) .qa-icon { background: rgba(245, 158, 11, 0.12); color: var(--accent4); }
+
+        .quick-action .qa-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .quick-action .qa-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* Chat Messages */
+        .messages {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            padding: 20px 0;
+        }
+
+        .message {
+            display: flex;
+            gap: 14px;
+            max-width: 100%;
+            animation: msgIn 0.4s ease;
+        }
+
+        @keyframes msgIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .msg-avatar {
+            width: 38px; height: 38px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            flex-shrink: 0;
+        }
+
+        .message.ai .msg-avatar {
+            background: var(--gradient-main);
+            color: white;
+        }
+
+        .message.user .msg-avatar {
+            background: rgba(59, 130, 246, 0.15);
+            color: var(--accent3);
+        }
+
+        .msg-body {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .msg-bubble {
+            padding: 18px 22px;
+            border-radius: 16px;
+            font-size: 14px;
+            line-height: 1.8;
+            word-break: break-word;
+        }
+
+        .message.ai .msg-bubble {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-top-left-radius: 4px;
+        }
+
+        .message.user .msg-bubble {
+            background: rgba(124, 92, 252, 0.12);
+            border: 1px solid rgba(124, 92, 252, 0.2);
+            border-top-right-radius: 4px;
+        }
+
+        .msg-bubble strong { color: var(--text-primary); font-weight: 600; }
+        .msg-bubble .highlight { color: var(--accent-light); font-weight: 600; }
+        .msg-bubble .green { color: var(--accent2); font-weight: 600; }
+        .msg-bubble .blue { color: var(--accent3); font-weight: 600; }
+        .msg-bubble .yellow { color: var(--accent4); font-weight: 600; }
+        .msg-bubble .red { color: var(--accent5); font-weight: 600; }
+        .msg-bubble code {
+            background: rgba(124, 92, 252, 0.1);
+            padding: 2px 7px;
+            border-radius: 5px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            color: var(--accent-light);
+        }
+
+        .msg-time {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 6px;
+            padding: 0 4px;
+        }
+
+        .message.user .msg-time { text-align: right; }
+
+        /* Typing Indicator */
+        .typing {
+            display: none;
+            gap: 14px;
+        }
+
+        .typing.active { display: flex; }
+
+        .typing-dots {
+            display: flex;
+            gap: 5px;
+            padding: 18px 22px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            border-top-left-radius: 4px;
+        }
+
+        .typing-dots span {
+            width: 7px; height: 7px;
+            background: var(--accent);
+            border-radius: 50%;
+            animation: typingBounce 1.4s infinite;
+        }
+
+        .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typingBounce {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+            30% { transform: translateY(-8px); opacity: 1; }
+        }
+
+        /* Data Cards in Chat */
+        .data-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 12px;
+        }
+
+        .data-card-title {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+
+        .data-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(38, 47, 74, 0.5);
+        }
+
+        .data-row:last-child { border-bottom: none; }
+
+        .data-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .data-value {
+            font-size: 14px;
+            font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .data-cell {
+            background: var(--bg-card);
+            border-radius: 10px;
+            padding: 14px;
+            text-align: center;
+        }
+
+        .data-cell-value {
+            font-size: 20px;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .data-cell-label {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            height: 6px;
+            background: var(--border);
+            border-radius: 3px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 3px;
+            background: var(--gradient-main);
+            transition: width 1s ease;
+        }
+
+        /* Tag */
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .tag-purple { background: rgba(124, 92, 252, 0.12); color: var(--accent); }
+        .tag-green { background: rgba(0, 212, 170, 0.12); color: var(--accent2); }
+        .tag-blue { background: rgba(59, 130, 246, 0.12); color: var(--accent3); }
+        .tag-yellow { background: rgba(245, 158, 11, 0.12); color: var(--accent4); }
+
+        /* Input Area */
+        .input-area {
+            position: fixed;
+            bottom: 0;
+            left: 0; right: 0;
+            padding: 20px;
+            background: linear-gradient(to top, var(--bg-primary) 70%, transparent);
+            z-index: 10;
+        }
+
+        .input-wrapper {
+            max-width: 860px;
+            margin: 0 auto;
+        }
+
+        .input-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 6px;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s;
+        }
+
+        .input-box:focus-within {
+            border-color: var(--accent);
+            box-shadow: 0 0 30px rgba(124, 92, 252, 0.15);
+        }
+
+        .input-field {
+            flex: 1;
+            background: none;
+            border: none;
+            outline: none;
+            color: var(--text-primary);
+            font-size: 15px;
+            font-family: 'Inter', sans-serif;
+            padding: 14px 16px;
+        }
+
+        .input-field::placeholder {
+            color: var(--text-muted);
+        }
+
+        .send-btn {
+            width: 48px; height: 48px;
+            background: var(--gradient-main);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 20px rgba(124, 92, 252, 0.3);
+        }
+
+        .send-btn:active { transform: scale(0.95); }
+
+        .input-hint {
+            text-align: center;
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 8px;
+        }
+
+        /* Footer */
+        .page-footer {
+            text-align: center;
+            padding: 40px 0 100px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .page-footer a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            .welcome h1 { font-size: 26px; }
+            .quick-actions { grid-template-columns: 1fr; }
+            .data-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-mesh"></div>
+    <div class="bg-dots"></div>
+
+    <div class="container">
+        <header>
+            <div class="header-brand">
+                <div class="header-logo"><i class="fas fa-comments"></i></div>
+                <div>
+                    <div class="header-title">ChainWhisper AI</div>
+                    <div class="header-sub">imToken 10th Anniversary</div>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="status-dot"></div>
+                <span class="status-text">AI 在线</span>
+            </div>
+        </header>
+
+        <div class="chat-container" id="chatContainer">
+            <!-- Welcome Screen -->
+            <div class="welcome" id="welcomeScreen">
+                <div class="welcome-icon">💬</div>
+                <h1>用自然语言<br><span>对话以太坊</span></h1>
+                <p>无需懂技术，用中文描述你想查的链上信息，AI 帮你解析并返回结果</p>
+
+                <div class="quick-actions">
+                    <div class="quick-action" onclick="askQuestion('查一下 0x603f9f25ea89f465e36e2e9a9eb13289f0e7dae8 的余额和交易数')">
+                        <div class="qa-icon"><i class="fas fa-wallet"></i></div>
+                        <div class="qa-title">查余额和交易数</div>
+                        <div class="qa-desc">输入地址，查看 ETH 余额和历史交易量</div>
+                    </div>
+                    <div class="quick-action" onclick="askQuestion('分析一下 vitalik.eth 的链上行为画像')">
+                        <div class="qa-icon"><i class="fas fa-user-tag"></i></div>
+                        <div class="qa-title">链上行为画像</div>
+                        <div class="qa-desc">AI 分析地址角色：巨鲸、DeFi 玩家、NFT 收藏家</div>
+                    </div>
+                    <div class="quick-action" onclick="askQuestion('当前 ETH 价格和 Gas 费是多少')">
+                        <div class="qa-icon"><i class="fas fa-gas-pump"></i></div>
+                        <div class="qa-title">ETH 价格与 Gas</div>
+                        <div class="qa-desc">实时获取 ETH 价格和当前 Gas 费用</div>
+                    </div>
+                    <div class="quick-action" onclick="askQuestion('0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045 有哪些 ERC-20 代币')">
+                        <div class="qa-icon"><i class="fas fa-coins"></i></div>
+                        <div class="qa-title">ERC-20 代币持仓</div>
+                        <div class="qa-desc">查看地址交互过的所有 ERC-20 代币</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Messages -->
+            <div class="messages" id="messages"></div>
+
+            <!-- Typing Indicator -->
+            <div class="typing" id="typingIndicator">
+                <div class="msg-avatar" style="background:var(--gradient-main);color:white;">
+                    <i class="fas fa-comments"></i>
+                </div>
+                <div class="typing-dots">
+                    <span></span><span></span><span></span>
+                </div>
+            </div>
+
+            <div class="page-footer">
+                ChainWhisper AI × imToken 十周年 AI 共创 | 基于 TokenCore 构建
+            </div>
+        </div>
+    </div>
+
+    <!-- Input Area -->
+    <div class="input-area">
+        <div class="input-wrapper">
+            <div class="input-box">
+                <input
+                    type="text"
+                    class="input-field"
+                    id="chatInput"
+                    placeholder="用中文问任何链上问题，如「查一下这个地址的余额」..."
+                    autocomplete="off"
+                >
+                <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+            <div class="input-hint">ChainWhisper AI 基于 TokenCore 开源框架构建 · 数据来源于以太坊主网</div>
+        </div>
+    </div>
+
+    <script>
+        let ethPrice = 2500;
+        let conversationHistory = [];
+
+        // Enter key
+        document.getElementById('chatInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        function askQuestion(q) {
+            document.getElementById('chatInput').value = q;
+            sendMessage();
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            input.value = '';
+
+            // Hide welcome
+            document.getElementById('welcomeScreen').style.display = 'none';
+
+            // Add user message
+            addMessage('user', text);
+
+            // Show typing
+            const typing = document.getElementById('typingIndicator');
+            typing.classList.add('active');
+            scrollToBottom();
+
+            // Process
+            const response = await processQuery(text);
+
+            // Hide typing, show response
+            typing.classList.remove('active');
+            addMessage('ai', response);
+
+            scrollToBottom();
+        }
+
+        function addMessage(role, content) {
+            const messages = document.getElementById('messages');
+            const now = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+
+            const div = document.createElement('div');
+            div.className = `message ${role}`;
+
+            const avatarIcon = role === 'ai' ? 'fa-comments' : 'fa-user';
+
+            div.innerHTML = `
+                <div class="msg-avatar" style="${role === 'ai' ? 'background:var(--gradient-main);color:white' : 'background:rgba(59,130,246,0.15);color:var(--accent3)'}">
+                    <i class="fas ${avatarIcon}"></i>
+                </div>
+                <div class="msg-body">
+                    <div class="msg-bubble">${content}</div>
+                    <div class="msg-time">${now}</div>
+                </div>
+            `;
+
+            messages.appendChild(div);
+            scrollToBottom();
+        }
+
+        function scrollToBottom() {
+            setTimeout(() => {
+                window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+            }, 100);
+        }
+
+        // ===== Query Processing =====
+        async function processQuery(query) {
+            const q = query.toLowerCase();
+
+            // Extract ETH address
+            const addrMatch = query.match(/0x[a-fA-F0-9]{40}/);
+
+            // Fetch ETH price
+            try {
+                const priceRes = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=ethereum&vs_currencies=usd');
+                const priceData = await priceRes.json();
+                ethPrice = priceData.ethereum.usd;
+            } catch(e) {}
+
+            // Gas fee query
+            if (q.includes('gas') || q.includes('燃料') || q.includes('手续费')) {
+                let gasData = {};
+                try {
+                    const gasRes = await fetch('https://api.etherscan.io/api?module=gastracker&action=gasoracle');
+                    const gasJson = await gasRes.json();
+                    if (gasJson.status === '1') gasData = gasJson.result;
+                } catch(e) {}
+
+                if (gasData.SafeGasPrice) {
+                    return `
+                        ⛽ <strong>当前以太坊 Gas 费用</strong>
+                        <div class="data-card">
+                            <div class="data-grid">
+                                <div class="data-cell">
+                                    <div class="data-cell-value" style="color:var(--accent2)">${gasData.SafeGasPrice}</div>
+                                    <div class="data-cell-label">🐢 低速 (Gwei)</div>
+                                </div>
+                                <div class="data-cell">
+                                    <div class="data-cell-value" style="color:var(--accent4)">${gasData.ProposeGasPrice}</div>
+                                    <div class="data-cell-label">🚶 标准 (Gwei)</div>
+                                </div>
+                                <div class="data-cell">
+                                    <div class="data-cell-value" style="color:var(--accent5)">${gasData.FastGasPrice}</div>
+                                    <div class="data-cell-label">🚀 快速 (Gwei)</div>
+                                </div>
+                            </div>
+                        </div>
+                        <br>💡 <strong>AI 建议：</strong>${parseFloat(gasData.FastGasPrice) > 30 ? '当前 Gas 偏高，建议等待低峰期（通常 UTC 0:00-8:00）再操作' : '当前 Gas 较低，是操作的好时机'}。在 imToken 中可以设置自定义 Gas 价格节省手续费。
+                    `;
+                }
+                return '⛽ Gas 费用数据获取失败，请稍后再试。你也可以在 imToken 钱包中直接查看实时 Gas 价格。';
+            }
+
+            // Price query
+            if (q.includes('价格') || q.includes('多少') && (q.includes('eth') || q.includes('以太')) || q.includes('行情') || q.includes('price')) {
+                return `
+                    💰 <strong>ETH 实时价格</strong>
+                    <div class="data-card">
+                        <div class="data-row">
+                            <span class="data-label">ETH/USD</span>
+                            <span class="data-value" style="color:var(--accent2)">$${ethPrice.toLocaleString()}</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="data-label">数据来源</span>
+                            <span class="data-value" style="font-size:12px;color:var(--text-muted)">CoinGecko</span>
+                        </div>
+                    </div>
+                    <br>📊 以太坊当前价格为 <code>$${ethPrice.toLocaleString()}</code>。imToken 内置行情看板，支持自定义价格提醒，助你把握最佳交易时机。
+                `;
+            }
+
+            // Address analysis
+            if (addrMatch) {
+                const address = addrMatch[0];
+                let balance = 0, txCount = 0, tokenList = [];
+
+                try {
+                    const balRes = await fetch(`https://api.etherscan.io/api?module=account&action=balance&address=${address}&tag=latest`);
+                    const balData = await balRes.json();
+                    if (balData.status === '1') balance = parseInt(balData.result) / 1e18;
+
+                    const txRes = await fetch(`https://api.etherscan.io/api?module=proxy&action=eth_getTransactionCount&address=${address}&tag=latest`);
+                    const txData = await txRes.json();
+                    if (txData.result) txCount = parseInt(txData.result, 16);
+
+                    const tokenRes = await fetch(`https://api.etherscan.io/api?module=account&action=tokentx&address=${address}&startblock=0&endblock=99999999&sort=asc`);
+                    const tokenData = await tokenRes.json();
+                    if (tokenData.status === '1' && tokenData.result) {
+                        const seen = new Set();
+                        tokenData.result.forEach(tx => {
+                            if (!seen.has(tx.contractAddress)) {
+                                seen.add(tx.contractAddress);
+                                tokenList.push({ name: tx.tokenName, symbol: tx.tokenSymbol });
+                            }
+                        });
+                    }
+                } catch(e) {}
+
+                // Profile
+                if (q.includes('画像') || q.includes('分析') || q.includes('角色') || q.includes('行为')) {
+                    let profile = '👤 普通用户';
+                    let tags = [];
+                    if (balance > 100) { profile = '🐋 巨鲸'; tags.push('<span class="tag tag-green">高净值</span>'); }
+                    else if (balance > 10) { profile = '💎 钻石手'; tags.push('<span class="tag tag-blue">长期持有</span>'); }
+                    if (txCount > 1000) tags.push('<span class="tag tag-purple">高频交易</span>');
+                    if (tokenList.length > 10) tags.push('<span class="tag tag-yellow">DeFi 活跃</span>');
+                    if (txCount > 100 && tokenList.length > 5) { profile = '🌾 DeFi 农民'; tags.push('<span class="tag tag-green">多协议</span>'); }
+
+                    return `
+                        🔍 <strong>地址画像分析</strong>
+                        <div class="data-card">
+                            <div style="text-align:center;padding:10px 0;">
+                                <div style="font-size:32px;margin-bottom:8px;">${profile.split(' ')[0]}</div>
+                                <div style="font-size:20px;font-weight:800;">${profile}</div>
+                                <div style="margin-top:10px;">${tags.join(' ')}</div>
+                            </div>
+                        </div>
+                        <br>🧠 <strong>AI 分析：</strong>地址 <code>${address.slice(0,8)}...${address.slice(-6)}</code> 的链上行为特征如下：
+                        <br>• ETH 余额 <strong>${balance.toFixed(4)} ETH</strong>（约 $${(balance * ethPrice).toLocaleString(undefined, {maximumFractionDigits:2})}）
+                        <br>• 历史交易 <strong>${txCount.toLocaleString()}</strong> 笔
+                        <br>• 交互过 <strong>${tokenList.length}</strong> 种 ERC-20 代币
+                        <br>• ${txCount > 500 ? '交易频率较高，属于活跃链上用户' : '交易频率适中'}
+                        <br>• ${tokenList.length > 10 ? '代币交互丰富，深度参与 DeFi 生态' : '代币交互较少，以基础操作为主'}
+                        <br><br>💡 在 imToken 中可以查看更详细的资产分布和交易历史。
+                    `;
+                }
+
+                // ERC-20 token query
+                if (q.includes('代币') || q.includes('token') || q.includes('erc') || q.includes('持仓')) {
+                    const tokenHTML = tokenList.slice(0, 8).map(t => `
+                        <div class="data-row">
+                            <span class="data-label">${t.name}</span>
+                            <span class="tag tag-purple">${t.symbol}</span>
+                        </div>
+                    `).join('');
+
+                    return `
+                        🪙 <strong>ERC-20 代币持仓</strong>
+                        <div class="data-card">
+                            <div class="data-card-title">已交互代币（${tokenList.length} 种）</div>
+                            ${tokenHTML || '<div style="text-align:center;color:var(--text-muted);padding:20px">暂无 ERC-20 代币记录</div>'}
+                            ${tokenList.length > 8 ? '<div style="text-align:center;color:var(--text-muted);padding:8px;font-size:12px">... 还有 ' + (tokenList.length - 8) + ' 种代币</div>' : ''}
+                        </div>
+                        <br>💡 建议定期在 imToken 授权管理中审查代币授权，撤销不再使用的 approve，保护资产安全。
+                    `;
+                }
+
+                // Default balance query
+                return `
+                    💼 <strong>地址概览</strong>
+                    <div class="data-card">
+                        <div class="data-card-title"><code>${address.slice(0,8)}...${address.slice(-6)}</code></div>
+                        <div class="data-grid">
+                            <div class="data-cell">
+                                <div class="data-cell-value" style="color:var(--accent2)">${balance.toFixed(4)}</div>
+                                <div class="data-cell-label">ETH 余额</div>
+                            </div>
+                            <div class="data-cell">
+                                <div class="data-cell-value" style="color:var(--accent)">${txCount.toLocaleString()}</div>
+                                <div class="data-cell-label">交易数</div>
+                            </div>
+                            <div class="data-cell">
+                                <div class="data-cell-value" style="color:var(--accent3)">${tokenList.length}</div>
+                                <div class="data-cell-label">代币种类</div>
+                            </div>
+                        </div>
+                        <div class="data-row" style="margin-top:12px;">
+                            <span class="data-label">估值 (USD)</span>
+                            <span class="data-value" style="color:var(--accent2)">$${(balance * ethPrice).toLocaleString(undefined, {maximumFractionDigits:2})}</span>
+                        </div>
+                    </div>
+                    <br>📝 该地址当前持有 <code>${balance.toFixed(4)} ETH</code>，累计执行 <code>${txCount.toLocaleString()}</code> 笔交易，交互过 <code>${tokenList.length}</code> 种 ERC-20 代币。
+                    <br><br>💡 你还可以问我：
+                    <br>• 「分析一下这个地址的行为画像」
+                    <br>• 「这个地址有哪些代币」
+                    <br>• 「当前 Gas 费多少」
+                `;
+            }
+
+            // General crypto questions
+            if (q.includes('什么是') || q.includes('什么意思') || q.includes('怎么') || q.includes('如何')) {
+                if (q.includes('gas')) {
+                    return `⛽ <strong>什么是 Gas？</strong><br><br>Gas 是以太坊网络上执行操作所需的计算费用单位。每笔交易、智能合约调用都需要消耗 Gas。<br><br>• <strong>Gas Price</strong>：每单位 Gas 的价格（以 Gwei 计），1 Gwei = 0.000000001 ETH<br>• <strong>Gas Limit</strong>：你愿意消耗的最大 Gas 数量<br>• <strong>交易费 = Gas Used × Gas Price</strong><br><br>💡 在 imToken 中，你可以选择「慢速/标准/快速」三种 Gas 模式，也可以自定义 Gas Price，在网络空闲时操作可节省手续费。`;
+                }
+                if (q.includes('defi') || q.includes('去中心化金融')) {
+                    return `🏦 <strong>什么是 DeFi？</strong><br><br>DeFi（去中心化金融）是基于智能合约构建的金融协议，无需中介即可提供借贷、交易、质押等服务。<br><br>• <strong>借贷</strong>：Aave、Compound — 存款赚息或抵押借款<br>• <strong>交易</strong>：Uniswap、Curve — 去中心化代币兑换<br>• <strong>质押</strong>：Lido、Rocket Pool — ETH 质押获取收益<br>• <strong>收益</strong>：Yearn — 自动化收益优化<br><br>⚠️ DeFi 有智能合约风险，建议只交互经过审计的协议。imToken 内置 DApp 浏览器可安全访问主流 DeFi 应用。`;
+                }
+                if (q.includes('nft')) {
+                    return `🖼️ <strong>什么是 NFT？</strong><br><br>NFT（非同质化代币）是区块链上独一无二的数字资产，常用于数字艺术、收藏品、游戏道具等。<br><br>• <strong>ERC-721</strong>：标准 NFT 协议，每个代币唯一<br>• <strong>ERC-1155</strong>：多代币标准，支持同质化和非同质化<br>• <strong>市场</strong>：OpenSea、Blur — NFT 交易市场<br><br>💡 imToken 支持查看和管理你的 NFT 收藏，还能直接在钱包内追踪地板价变化。`;
+                }
+                if (q.includes('助记词') || q.includes('私钥') || q.includes('安全')) {
+                    return `🔐 <strong>钱包安全须知</strong><br><br>保护你的加密资产，记住这些原则：<br><br>• <strong>助记词是最终控制权</strong>：拥有助记词 = 拥有资产，绝不分享给任何人<br>• <strong>私钥 = 资产权</strong>：任何人要你输入私钥的都是骗子<br>• <strong>离线备份</strong>：助记词写在纸上，不要拍照、不要联网存储<br>• <strong>授权审查</strong>：定期检查 DApp 授权，撤销不必要的 approve<br>• <strong>钓鱼防范</strong>：不点不明链接，不扫未知二维码<br><br>🛡️ imToken 采用 TokenCore 开源框架，自托管架构确保你的私钥永远只存在于你的设备上。`;
+                }
+            }
+
+            // Fallback AI response
+            const suggestions = [
+                '查一下某个地址的余额 — 输入 0x 开头的地址即可',
+                '了解 Gas 费用 — 问我「当前 Gas 多少」',
+                '分析链上行为 — 输入地址后说「分析画像」',
+                '学习 DeFi 知识 — 问我「什么是 DeFi」',
+            ];
+
+            return `
+                🤔 我理解你的问题，目前我擅长以下链上查询：
+                <br><br>${suggestions.map(s => '• ' + s).join('<br>')}
+                <br><br>试试点击上方的快捷操作，或者直接输入以太坊地址开始查询！
+                <br><br><span style="font-size:12px;color:var(--text-muted)">💡 ChainWhisper 持续学习中，更多链上分析能力正在开发中...</span>
+            `;
+        }
+    </script>
+</body>
+</html>
